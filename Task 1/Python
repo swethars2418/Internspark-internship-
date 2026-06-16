@@ -1,0 +1,103 @@
+import os
+import shutil
+import logging
+
+# Configure logging
+logging.basicConfig(
+    filename='file_manager.log',
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s'
+)
+
+def organize_files(folder_path):
+    try:
+        if not os.path.exists(folder_path):
+            print("Folder does not exist!")
+            return
+
+        files = os.listdir(folder_path)
+
+        if not files:
+            print("No files found.")
+            return
+
+        for file in files:
+            file_path = os.path.join(folder_path, file)
+
+            if os.path.isfile(file_path):
+
+                extension = file.split('.')[-1].lower()
+
+                destination_folder = os.path.join(folder_path, extension)
+
+                if not os.path.exists(destination_folder):
+                    os.makedirs(destination_folder)
+
+                new_file_path = os.path.join(destination_folder, file)
+
+                shutil.move(file_path, new_file_path)
+
+                logging.info(f"Moved {file} to {destination_folder}")
+
+        print("Files organized successfully!")
+
+    except Exception as e:
+        logging.error(f"Error occurred: {e}")
+        print("An error occurred:", e)
+
+def rename_files(folder_path, prefix):
+    try:
+        files = os.listdir(folder_path)
+
+        count = 1
+
+        for file in files:
+            file_path = os.path.join(folder_path, file)
+
+            if os.path.isfile(file_path):
+
+                extension = os.path.splitext(file)[1]
+
+                new_name = f"{prefix}_{count}{extension}"
+
+                new_path = os.path.join(folder_path, new_name)
+
+                os.rename(file_path, new_path)
+
+                logging.info(f"Renamed {file} to {new_name}")
+
+                count += 1
+
+        print("Files renamed successfully!")
+
+    except Exception as e:
+        logging.error(f"Error occurred: {e}")
+        print("An error occurred:", e)
+
+def main():
+    while True:
+        print("\n===== FILE AUTOMATION TOOL =====")
+        print("1. Organize Files by Extension")
+        print("2. Rename Files")
+        print("3. Exit")
+
+        choice = input("Enter your choice: ")
+
+        if choice == "1":
+            folder = input("Enter folder path: ")
+            organize_files(folder)
+
+        elif choice == "2":
+            folder = input("Enter folder path: ")
+            prefix = input("Enter filename prefix: ")
+            rename_files(folder, prefix)
+
+        elif choice == "3":
+            print("Exiting...")
+            break
+
+        else:
+            print("Invalid choice!")
+
+if __name__ == "__main__":
+    main()
