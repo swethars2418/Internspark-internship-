@@ -1,0 +1,64 @@
+import pandas as pd
+
+# Load CSV file
+try:
+    df = pd.read_csv("sales_data.csv")
+    print("Dataset Loaded Successfully!\n")
+
+    # Display first 5 rows
+    print("First 5 Records:")
+    print(df.head())
+
+    # Data Cleaning
+    print("\nChecking Missing Values:")
+    print(df.isnull().sum())
+
+    # Remove duplicates
+    df = df.drop_duplicates()
+
+    # Create Total Sales column
+    df["Total_Sales"] = df["Quantity"] * df["Price"]
+
+    # Summary Statistics
+    print("\nSummary Statistics:")
+    print(df.describe())
+
+    # Filtering
+    electronics = df[df["Category"] == "Electronics"]
+
+    print("\nElectronics Products:")
+    print(electronics)
+
+    # Grouping
+    category_sales = df.groupby("Category")["Total_Sales"].sum()
+
+    print("\nTotal Sales by Category:")
+    print(category_sales)
+
+    # Product-wise Sales
+    product_sales = df.groupby("Product")["Total_Sales"].sum()
+
+    print("\nProduct-wise Sales:")
+    print(product_sales)
+
+    # Insights
+    print("\n========== INSIGHTS ==========")
+
+    top_product = product_sales.idxmax()
+    top_sales = product_sales.max()
+
+    print(f"Top Selling Product: {top_product}")
+    print(f"Sales Amount: ₹{top_sales}")
+
+    top_category = category_sales.idxmax()
+    cat_sales = category_sales.max()
+
+    print(f"Highest Revenue Category: {top_category}")
+    print(f"Revenue Generated: ₹{cat_sales}")
+
+    print("\nAnalysis Completed Successfully!")
+
+except FileNotFoundError:
+    print("CSV file not found!")
+except Exception as e:
+    print("Error:", e)
